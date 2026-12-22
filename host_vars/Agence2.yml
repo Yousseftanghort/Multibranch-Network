@@ -1,0 +1,17 @@
+hostname: Agence2
+interfaces:
+  - { name: eth0, address: 203.0.113.14/30 }
+  - { name: eth1, address: 10.30.0.1/27 }
+  - { name: eth2, address: 192.168.99.15/24, description: GESTION }
+  - { name: eth3, address: 172.16.0.6/30 }
+  - { name: eth5, address: 172.16.0.10/30 }
+default_route: 203.0.113.13
+ospf:
+  router_id: 4.4.4.4
+  networks: [172.16.0.0/24, 10.30.0.0/27]
+  passive: [eth1]
+nat:
+  outbound: eth0
+  source: 10.0.0.0/8
+dhcp:
+  - { name: AGENCE2, subnet: 10.30.0.0/27, id: 1, router: 10.30.0.1, start: 10.30.0.10, stop: 10.30.0.28 }

@@ -1,0 +1,14 @@
+- name: Déployer la configuration de base
+  hosts: routeurs
+  gather_facts: false
+  tasks:
+    - name: Appliquer le modèle sur le routeur
+      vyos.vyos.vyos_config:
+        src: base.j2
+        save: false
+      notify: Sauvegarder la configuration VyOS
+
+  handlers:
+    - name: Sauvegarder la configuration VyOS
+      vyos.vyos.vyos_config:
+        save: true

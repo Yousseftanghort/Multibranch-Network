@@ -1,0 +1,33 @@
+set system host-name {{ hostname }}
+{% for i in interfaces %}
+set interfaces ethernet {{ i.name }} address {{ i.address }}
+{% if i.description is defined %}
+set interfaces ethernet {{ i.name }} description {{ i.description }}
+{% endif %}
+{% endfor %}
+{% if loopback is defined %}
+set interfaces loopback lo address {{ loopback }}
+{% endif %}
+{% if default_route is defined %}
+set protocols static route 0.0.0.0/0 next-hop {{ default_route }}
+{% endif %}
+{% if ospf is defined %}
+set protocols ospf parameters router-id {{ ospf.router_id }}
+{% for n in ospf.networks %}
+set protocols ospf area 0 network {{ n }}
+{% endfor %}
+{% for p in ospf.passive %}
+set protocols ospf interface {{ p }} passive
+{% endfor %}
+{% endif %}
+{% if nat is defined %}
+set nat source rule 100 outbound-interface name {{ nat.outbound }}
+set nat source rule 100 source address {{ nat.source }}
+set nat source rule 100 translation address masquerade
+{% endif %}
+{% for d in dhcp | default([]) %}
+set service dhcp-server shared-network-name {{ d.name }} subnet {{ d.subnet }} subnet-id {{ d.id }}
+set service dhcp-server shared-network-name {{ d.name }} subnet {{ d.subnet }} option default-router {{ d.router }}
+set service dhcp-server shared-network-name {{ d.name }} subnet {{ d.subnet }} range 0 start {{ d.start }}
+set service dhcp-server shared-network-name {{ d.name }} subnet {{ d.subnet }} range 0 stop {{ d.stop }}
+{% endfor %}
