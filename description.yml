@@ -1,0 +1,10 @@
+
+- name: Décrire le port de gestion de HQ-R1
+  hosts: HQ-R1
+  gather_facts: false
+  tasks:
+    - name: Mettre une description sur eth2
+      vyos.vyos.vyos_config:
+        lines:
+          - set interfaces ethernet eth2 description GESTION-ANSIBLE
+        save: true
