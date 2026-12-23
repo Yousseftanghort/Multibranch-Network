@@ -1,0 +1,18 @@
+delete protocols
+delete nat
+delete service dhcp-server
+delete high-availability
+delete firewall ipv4 input
+delete firewall ipv4 forward
+delete firewall group
+{% for i in interfaces %}
+{% if i.name != mgmt_port %}
+delete interfaces ethernet {{ i.name }} address
+{% endif %}
+{% endfor %}
+{% for v in vifs | default([]) %}
+delete interfaces ethernet {{ v.parent }} vif {{ v.vlan }}
+{% endfor %}
+{% if loopback is defined %}
+delete interfaces loopback lo address
+{% endif %}

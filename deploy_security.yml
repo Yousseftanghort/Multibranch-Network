@@ -1,0 +1,10 @@
+
+- name: Déployer le pare-feu et la DMZ sur le siège
+  hosts: hq
+  gather_facts: false
+  tasks:
+    - name: Appliquer le modèle de pare-feu
+      vyos.vyos.vyos_config:
+        src: firewall_hq.j2
+        save: false
+      

@@ -1,0 +1,45 @@
+
+{% for name, nets in fw_groups.items() %}
+{% for n in nets %}
+set firewall group network-group {{ name }} network {{ n }}
+{% endfor %}
+{% endfor %}
+set firewall ipv4 forward filter default-action drop
+set firewall ipv4 forward filter default-log
+set firewall ipv4 forward filter rule 10 action accept
+set firewall ipv4 forward filter rule 10 state established
+set firewall ipv4 forward filter rule 10 state related
+set firewall ipv4 forward filter rule 20 action drop
+set firewall ipv4 forward filter rule 20 state invalid
+{% for r in fw_rules %}
+set firewall ipv4 forward filter rule {{ r.id }} action {{ r.action }}
+{% if r.src is defined %}
+set firewall ipv4 forward filter rule {{ r.id }} source group network-group {{ r.src }}
+{% endif %}
+{% if r.dst is defined %}
+set firewall ipv4 forward filter rule {{ r.id }} destination group network-group {{ r.dst }}
+{% endif %}
+{% if r.dst_addr is defined %}
+set firewall ipv4 forward filter rule {{ r.id }} destination address {{ r.dst_addr }}
+{% endif %}
+{% if r.out is defined %}
+set firewall ipv4 forward filter rule {{ r.id }} outbound-interface name {{ r.out }}
+{% endif %}
+{% if r.iface_in is defined %}
+set firewall ipv4 forward filter rule {{ r.id }} inbound-interface name {{ r.iface_in }}
+{% endif %}
+{% if r.proto is defined %}
+set firewall ipv4 forward filter rule {{ r.id }} protocol {{ r.proto }}
+{% endif %}
+{% if r.port is defined %}
+set firewall ipv4 forward filter rule {{ r.id }} destination port {{ r.port }}
+{% endif %}
+{% if r.log | default(false) %}
+set firewall ipv4 forward filter rule {{ r.id }} log
+{% endif %}
+{% endfor %}
+set nat destination rule 10 inbound-interface name eth0
+set nat destination rule 10 destination address {{ public_ip }}
+set nat destination rule 10 protocol tcp
+set nat destination rule 10 destination port 443
+set nat destination rule 10 translation address 10.10.0.148

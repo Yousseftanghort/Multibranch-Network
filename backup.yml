@@ -1,0 +1,11 @@
+
+- name: Sauvegarder la configuration de chaque routeur
+  hosts: routeurs
+  gather_facts: false
+  tasks:
+    - name: Enregistrer la configuration dans backups/
+      vyos.vyos.vyos_config:
+        backup: true
+        backup_options:
+          dir_path: "{{ playbook_dir }}/backups"
+          filename: "{{ inventory_hostname }}.cfg"

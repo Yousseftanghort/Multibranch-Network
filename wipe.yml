@@ -1,0 +1,8 @@
+- name: Effacer la configuration, sauf le socle d'administration
+  hosts: routeurs
+  gather_facts: false
+  tasks:
+    - name: Supprimer routage, NAT, DHCP, VRRP, pare-feu et adresses
+      vyos.vyos.vyos_config:
+        src: wipe.j2
+        save: true

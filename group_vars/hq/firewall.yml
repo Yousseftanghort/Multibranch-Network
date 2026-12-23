@@ -1,0 +1,29 @@
+
+fw_groups:
+  DIRECTION: [10.10.0.64/27]
+  RH: [10.10.0.96/27]
+  EMPLOYES: [10.10.0.64/27, 10.10.0.96/27]
+  SERVEURS: [10.10.0.128/28]
+  INVITES: [10.10.0.0/26]
+  AGENCES: [10.20.0.0/27, 10.30.0.0/27]
+  DMZ: [10.10.0.144/28]
+  INTERNE: [10.10.0.0/25, 10.10.0.128/28, 10.20.0.0/27, 10.30.0.0/27]
+fw_rules:
+  - { id: 100, action: accept, src: DIRECTION, dst: SERVEURS, proto: tcp, port: "443,445" }
+  - { id: 101, action: accept, src: DIRECTION, dst: SERVEURS, proto: icmp }
+  - { id: 102, action: accept, src: DIRECTION, dst: AGENCES, proto: icmp }
+  - { id: 110, action: accept, src: RH, dst: SERVEURS, proto: tcp, port: "443,445" }
+  - { id: 120, action: accept, src: AGENCES, dst: SERVEURS, proto: tcp, port: "443,445" }
+  - { id: 121, action: accept, src: AGENCES, dst: SERVEURS, proto: icmp }
+  - { id: 130, action: accept, src: EMPLOYES, out: eth0, proto: tcp, port: "80,443" }
+  - { id: 131, action: accept, src: EMPLOYES, out: eth0, proto: tcp_udp, port: "53" }
+  - { id: 132, action: accept, src: EMPLOYES, out: eth0, proto: icmp }
+  - { id: 140, action: accept, src: INVITES, out: eth0, proto: tcp, port: "80,443", log: true }
+  - { id: 141, action: accept, src: INVITES, out: eth0, proto: tcp_udp, port: "53", log: true }
+  - { id: 142, action: accept, src: INVITES, out: eth0, proto: icmp, log: true }
+  - { id: 150, action: drop, src: INVITES, log: true }
+  - { id: 160, action: accept, src: AGENCES, dst: AGENCES }
+  - { id: 170, action: drop, src: DMZ, dst: INTERNE, log: true }
+  - { id: 180, action: accept, src: DMZ, out: eth0, proto: tcp, port: "443" }
+  - { id: 181, action: accept, src: DMZ, out: eth0, proto: udp, port: "123" }
+  - { id: 190, action: accept, iface_in: eth0, dst_addr: 10.10.0.148, proto: tcp, port: "443", log: true }
