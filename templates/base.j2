@@ -5,8 +5,15 @@ set interfaces ethernet {{ i.name }} address {{ i.address }}
 set interfaces ethernet {{ i.name }} description {{ i.description }}
 {% endif %}
 {% endfor %}
+{% for v in vifs | default([]) %}
+set interfaces ethernet {{ v.parent }} vif {{ v.vlan }} address {{ v.address }}
+set interfaces ethernet {{ v.parent }} vif {{ v.vlan }} description {{ v.description }}
+{% endfor %}
 {% if loopback is defined %}
 set interfaces loopback lo address {{ loopback }}
+{% endif %}
+{% if ssh_listen is defined %}
+set service ssh listen-address {{ ssh_listen }}
 {% endif %}
 {% if default_route is defined %}
 set protocols static route 0.0.0.0/0 next-hop {{ default_route }}
@@ -16,7 +23,7 @@ set protocols ospf parameters router-id {{ ospf.router_id }}
 {% for n in ospf.networks %}
 set protocols ospf area 0 network {{ n }}
 {% endfor %}
-{% for p in ospf.passive %}
+{% for p in ospf.passive | default([]) %}
 set protocols ospf interface {{ p }} passive
 {% endfor %}
 {% endif %}
@@ -31,3 +38,10 @@ set service dhcp-server shared-network-name {{ d.name }} subnet {{ d.subnet }} o
 set service dhcp-server shared-network-name {{ d.name }} subnet {{ d.subnet }} range 0 start {{ d.start }}
 set service dhcp-server shared-network-name {{ d.name }} subnet {{ d.subnet }} range 0 stop {{ d.stop }}
 {% endfor %}
+{% for g in vrrp | default([]) %}
+set high-availability vrrp group {{ g.name }} vrid {{ g.vrid }}
+set high-availability vrrp group {{ g.name }} interface {{ g.interface }}
+set high-availability vrrp group {{ g.name }} address {{ g.address }}
+set high-availability vrrp group {{ g.name }} priority {{ g.priority }}
+{% endfor %}
+

@@ -1,0 +1,35 @@
+
+hostname: HQ-R1
+mgmt_port: eth2
+ssh_listen: 192.168.99.12
+public_ip: 203.0.113.2
+interfaces:
+  - { name: eth0, address: 203.0.113.2/30 }
+  - { name: eth2, address: 192.168.99.12/24, description: GESTION }
+  - { name: eth3, address: 172.16.0.1/30 }
+  - { name: eth4, address: 172.16.0.5/30 }
+  - { name: eth5, address: 172.16.0.17/30 }
+  - { name: eth6, address: 10.10.0.146/28, description: DMZ }
+vifs:
+  - { parent: eth1, vlan: 10, address: 10.10.0.66/27, description: Direction }
+  - { parent: eth1, vlan: 20, address: 10.10.0.98/27, description: RH }
+  - { parent: eth1, vlan: 30, address: 10.10.0.130/28, description: Serveurs }
+  - { parent: eth1, vlan: 40, address: 10.10.0.2/26, description: Invites }
+default_route: 203.0.113.1
+ospf:
+  router_id: 1.1.1.1
+  networks: [172.16.0.0/24, 10.10.0.0/24]
+  passive: [eth1.10, eth1.20, eth1.30, eth1.40, eth6]
+nat:
+  outbound: eth0
+  source: 10.0.0.0/8
+dhcp:
+  - { name: DIRECTION, subnet: 10.10.0.64/27, id: 10, router: 10.10.0.65, start: 10.10.0.70, stop: 10.10.0.90 }
+  - { name: RH, subnet: 10.10.0.96/27, id: 20, router: 10.10.0.97, start: 10.10.0.100, stop: 10.10.0.120 }
+  - { name: INVITES, subnet: 10.10.0.0/26, id: 40, router: 10.10.0.1, start: 10.10.0.10, stop: 10.10.0.60 }
+vrrp:
+  - { name: VLAN10, vrid: 10, interface: eth1.10, address: 10.10.0.65/27, priority: 200 }
+  - { name: VLAN20, vrid: 20, interface: eth1.20, address: 10.10.0.97/27, priority: 200 }
+  - { name: VLAN30, vrid: 30, interface: eth1.30, address: 10.10.0.129/28, priority: 200 }
+  - { name: VLAN40, vrid: 40, interface: eth1.40, address: 10.10.0.1/26, priority: 200 }
+  - { name: DMZ, vrid: 50, interface: eth6, address: 10.10.0.145/28, priority: 200 }

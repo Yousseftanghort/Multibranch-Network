@@ -15,3 +15,5 @@ nat:
   source: 10.0.0.0/8
 dhcp:
   - { name: AGENCE2, subnet: 10.30.0.0/27, id: 1, router: 10.30.0.1, start: 10.30.0.10, stop: 10.30.0.28 }
+mgmt_port: eth2
+ssh_listen: 192.168.99.15

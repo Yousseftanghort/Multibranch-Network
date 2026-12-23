@@ -1,19 +1,25 @@
+
 all:
   children:
     routeurs:
-      hosts:
-        ISP:
-          ansible_host: 192.168.99.11
-        HQ-R1:
-          ansible_host: 192.168.99.12
-        HQ-R2: 
-          ansible_host: 192.168.99.13
-        Agence1:
-          ansible_host: 192.168.99.14
-        Agence2:
-          ansible_host: 192.168.99.15
+      children:
+        hq:
+          hosts:
+            HQ-R1:
+              ansible_host: 192.168.99.12
+            HQ-R2:
+              ansible_host: 192.168.99.13
+        agences:
+          hosts:
+            Agence1:
+              ansible_host: 192.168.99.14
+            Agence2:
+              ansible_host: 192.168.99.15
+        fai:
+          hosts:
+            ISP:
+              ansible_host: 192.168.99.11
   vars:
     ansible_connection: ansible.netcommon.network_cli
     ansible_network_os: vyos.vyos.vyos
     ansible_user: vyos
-

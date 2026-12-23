@@ -7,3 +7,5 @@ interfaces:
   - { name: eth3, address: 203.0.113.13/30 }
   - { name: eth4, address: 192.168.99.11/24, description: GESTION }
 loopback: 198.51.100.1/32
+mgmt_port: eth4
+ssh_listen: 192.168.99.11
